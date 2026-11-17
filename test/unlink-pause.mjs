@@ -14,11 +14,11 @@ const fixtures = mkdtempSync(join(tmpdir(), "unlink-pause-"));
 const folder = join(fixtures, "Playlist Gamma");
 mkdirSync(folder);
 copyFileSync(
-  join(ROOT, "audio/Son Tung M-TP - Lạc Trôi.mp3"),
+  join(ROOT, "audio/Đừng Lo Anh Đợi Mà.mp3"),
   join(folder, "Gamma One.mp3")
 );
 copyFileSync(
-  join(ROOT, "audio/Son Tung M-TP - Buông Đôi Tay Nhau Ra.mp3"),
+  join(ROOT, "audio/Khắc Việt - Như Vậy Nhé (Piano).mp3"),
   join(folder, "Gamma Two.mp3")
 );
 

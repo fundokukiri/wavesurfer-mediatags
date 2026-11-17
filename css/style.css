@@ -831,6 +831,11 @@ body {
   transition: opacity 0.15s ease, color 0.15s ease;
 }
 
+/* .p-remove sets display, so the hidden attribute needs its own rule. */
+.p-remove[hidden] {
+  display: none;
+}
+
 .p-remove .material-symbols-rounded {
   font-size: 18px;
 }

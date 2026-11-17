@@ -1389,6 +1389,16 @@
         const matchesFolder = !folderFilter || track?.folderId === folderFilter;
         row.hidden = !matchesQuery || !matchesFavorites || !matchesFolder;
         if (!row.hidden) visible++;
+        // The per-track delete control belongs to folder filtering only.
+        const removeBtn = row.querySelector(".p-remove");
+        if (removeBtn?.dataset.removable) {
+          const show = Boolean(folderFilter);
+          removeBtn.hidden = !show;
+          removeBtn.disabled = !show;
+          removeBtn.tabIndex = show ? 0 : -1;
+          if (show) removeBtn.removeAttribute("aria-hidden");
+          else removeBtn.setAttribute("aria-hidden", "true");
+        }
       });
       // A fully filtered list must explain itself — a blank area looks broken.
       const emptyHint = document.querySelector("#playlist-empty");
@@ -1501,16 +1511,31 @@
 
         row.append(number, imgWrap, info, duration, heart);
 
-        // Only user-added tracks can be removed — scanned audio/ tracks stay.
-        if (item.local) {
-          const removeBtn = document.createElement("button");
-          removeBtn.type = "button";
-          removeBtn.className = "p-remove";
-          removeBtn.setAttribute("aria-label", "Remove from playlist");
-          const removeIcon = document.createElement("span");
-          removeIcon.className = "material-symbols-rounded";
-          removeIcon.textContent = "close";
-          removeBtn.append(removeIcon);
+        // The remove slot is drawn on every row: leaving it out for scanned
+        // tracks pushed their heart to the edge, so the button moved whenever a
+        // folder or files were added.
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "p-remove";
+        removeBtn.setAttribute("aria-label", "Remove from playlist");
+        const removeIcon = document.createElement("span");
+        removeIcon.className = "material-symbols-rounded";
+        removeIcon.textContent = "close";
+        removeBtn.append(removeIcon);
+        // Only user-added tracks can be removed — scanned audio/ tracks keep no
+        // slot at all, so the heart sits at the right edge as it always did.
+        if (!item.local) {
+          removeBtn.hidden = true;
+          removeBtn.disabled = true;
+          removeBtn.tabIndex = -1;
+          removeBtn.setAttribute("aria-hidden", "true");
+        } else {
+          // Deleting one track is offered while a folder is filtered only.
+          removeBtn.dataset.removable = "1";
+          removeBtn.hidden = true;
+          removeBtn.disabled = true;
+          removeBtn.tabIndex = -1;
+          removeBtn.setAttribute("aria-hidden", "true");
           removeBtn.onclick = (e) => {
             e.stopPropagation();
             if (item.source === "file") {
@@ -1538,8 +1563,9 @@
             }
             removeTracks([item]);
           };
-          row.append(removeBtn);
         }
+
+        row.append(removeBtn);
 
         tbody.append(row);
 

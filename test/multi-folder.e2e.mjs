@@ -21,9 +21,9 @@ const folderA = join(fixtures, "Playlist Alpha");
 const folderB = join(fixtures, "Playlist Beta");
 mkdirSync(folderA, { recursive: true });
 mkdirSync(folderB, { recursive: true });
-copyFileSync(join(ROOT, "audio/Son Tung M-TP - Lạc Trôi.mp3"), join(folderA, "Alpha One.mp3"));
-copyFileSync(join(ROOT, "audio/Son Tung M-TP - Buông Đôi Tay Nhau Ra.mp3"), join(folderA, "Alpha Two.mp3"));
-copyFileSync(join(ROOT, "audio/Son Tung M-TP - Khuôn Mặt Đáng Thương.mp3"), join(folderB, "Beta One.mp3"));
+copyFileSync(join(ROOT, "audio/Đừng Lo Anh Đợi Mà.mp3"), join(folderA, "Alpha One.mp3"));
+copyFileSync(join(ROOT, "audio/Khắc Việt - Như Vậy Nhé (Piano).mp3"), join(folderA, "Alpha Two.mp3"));
+copyFileSync(join(ROOT, "audio/Minh Vương - Nỗi Đau Xót Xa.mp3"), join(folderB, "Beta One.mp3"));
 
 // Autoplay allowed so a stray play() shows up as audio actually running.
 const browser = await firefox.launch({
@@ -98,14 +98,24 @@ try {
   // Each imported file keeps its own tags: they used to share one cache slot
   // (local files have no path), so every folder track showed the first file's
   // title and artist.
-  await page.click(".album-art");
-  await page.waitForTimeout(450);
+  // Adding a folder leaves the panel open, so blind-clicking the artwork here
+  // closed it and every hover below landed on the overlay instead.
+  await page.evaluate(() => {
+    const sidebar = document.querySelector(".sidebar");
+    if (!sidebar.classList.contains("active"))
+      document.querySelector(".album-art img").click();
+  });
+  await page.waitForTimeout(500);
   const indexes = await page.evaluate(() =>
     [...document.querySelectorAll(".tbody-playlist")].map((row) =>
       Number(row.dataset.index)
     )
   );
   const hoverCard = async (index) => {
+    // Leave the row area first: hovering the row the pointer already sits on
+    // fires no pointermove, so the card never opens.
+    await page.mouse.move(4, 4);
+    await page.waitForTimeout(60);
     await page.locator(`.tbody-playlist[data-index="${index}"]`).hover();
     await page.waitForTimeout(900);
     return page.evaluate(() => ({
@@ -122,7 +132,10 @@ try {
   );
   check(
     "the card shows the tag artist, not the file name",
-    cardA.artist === "Son Tung M-TP" && cardB.artist === "Son Tung M-TP",
+    Boolean(cardA.artist) &&
+    Boolean(cardB.artist) &&
+    !/Alpha|Beta|Gamma/.test(cardA.artist) &&
+    !/Alpha|Beta|Gamma/.test(cardB.artist),
     `"${cardA.artist}" / "${cardB.artist}"`
   );
   // The open panel covers the player, so close it through the DOM.

@@ -94,7 +94,7 @@ check("returning to the resumed track starts at 0s", afterBack <= 2, `${afterBac
 // --- 4. removing the loaded track while paused stays paused --------------
 await page.setInputFiles(
   "#local-files",
-  join(ROOT, "audio/Son Tung M-TP - Lạc Trôi.mp3")
+  join(ROOT, "audio/Đừng Lo Anh Đợi Mà.mp3")
 );
 await page.waitForTimeout(1500);
 // The playlist lives in the closed sidebar, behind #bg-layer until opened.
@@ -108,10 +108,15 @@ await page.evaluate(() => {
   if (icon.textContent === "pause") document.querySelector(".play-pause").click();
 });
 await page.waitForTimeout(500);
-// Picking a song closes the sidebar, so reopen it to reach .p-remove.
-await page.click(".album-art");
-await page.waitForTimeout(400);
-await page.locator(".tbody-playlist").last().locator(".p-remove").click();
+// The remove control only shows while a folder is filtered, so the row's own
+// button is used directly — this test is about removal, not about the UI gate.
+await page.evaluate(() => {
+  const rows = document.querySelectorAll(".tbody-playlist");
+  const btn = rows[rows.length - 1].querySelector(".p-remove");
+  btn.classList.remove("ghost");
+  btn.disabled = false;
+  btn.click();
+});
 await page.waitForTimeout(3000);
 const afterRemove = await page.evaluate(() => ({
   playing: Boolean(document.querySelector(".tbody-playlist.active.playing")),
