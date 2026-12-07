@@ -151,7 +151,11 @@
           // The playlist rendered -> startup finished; stay quiet from now on.
           if (document.querySelector(".tbody-playlist")) return;
           if (e.target && e.target.tagName === "SCRIPT") {
-            show("failed to load " + (e.target.getAttribute("src") || "script"));
+            var src = e.target.getAttribute("src") || "";
+            // Only our own player scripts matter; third-party ones (e.g. the
+            // Cloudflare beacon) are blocked by ad blockers and harmless.
+            if (/^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(src)) return;
+            show("failed to load " + (src || "script"));
           } else if (e.message) {
             show(
               e.message +
