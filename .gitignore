@@ -15,9 +15,11 @@ desktop.ini
 *.log
 npm-debug.log*
 
-# Local tool settings
+# Local tool settings and scratch notes, never part of the app
 .claude/
 .zcode/
+.commandcode/
+docs/
 
 # Code intelligence indexes (codegraph / graphify)
 .codegraph/
