@@ -1018,6 +1018,12 @@
 
     wavesurfer.on("error", (e) => {
       const message = e && e.message ? e.message : String(e);
+      // Ad blockers abort media requests (ERR_BLOCKED_BY_CLIENT); that is not a
+      // problem the user can fix, so keep it in the console only.
+      if (/ERR_BLOCKED_BY_CLIENT|ERR_ABORTED/.test(message)) {
+        console.warn("WaveSurfer error (ignored):", e);
+        return;
+      }
       showError(`Failed to load audio: ${message}`);
       console.error("WaveSurfer error:", e);
     });
